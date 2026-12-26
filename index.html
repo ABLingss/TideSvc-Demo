@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TideSVC: Disentangled Bilingual Singing Voice Conversion with Pitch-Aware Interaction and Unified Streaming</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <style>
+:root {
+  --bg: #F5F0E4;
+  --card: #FFFFFF;
+  --ink: #1F2933;
+  --muted: #5C6B73;
+  --line: #DFE4E8;
+  --head-bg: #11161B;
+  --accent: #12486B;
+  --accent-soft: #EBF3F8;
+  --accent-green: #146B5C;
+  --accent-green-soft: #E8F5F1;
+  --accent-warm: #A84910;
+  --accent-warm-soft: #FDF1E7;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'Google Sans', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+.container-fluid {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* Hero */
+.hero {
+  padding: 40px 0 24px;
+  text-align: center;
+}
+.logo-wrap {
+  margin: 0 auto 18px;
+}
+.logo-wrap img {
+  height: 100px;
+  max-width: 92%;
+  width: auto;
+  display: inline-block;
+  background: transparent;
+}
+.anon-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(255,255,255,0.9);
+  border: 1px solid #C8D7E2;
+  padding: 5px 15px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.publication-title {
+  margin: 0 auto 14px;
+  max-width: 1080px;
+  font-size: 38px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #1A2228;
+  letter-spacing: -0.5px;
+}
+.authors-block {
+  margin: 0 auto 10px;
+  max-width: 980px;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #1F2933;
+}
+.affiliations-block {
+  margin: 0 auto 14px;
+  max-width: 980px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.publication-subtitle {
+  margin: 0 auto 20px;
+  max-width: 860px;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+.nav-pills {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #222930;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+.nav-pill:hover {
+  background: var(--accent);
+  transform: translateY(-1px);
+}
+.nav-pill.primary { background: var(--accent); }
+.nav-pill.primary:hover { background: var(--accent-green); }
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 4px 0 24px;
+}
+.kpi-card {
+  background: var(--card);
+  border: 1px solid #E1E4E8;
+  border-radius: 12px;
+  padding: 16px 14px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+.kpi-val {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.kpi-card.green .kpi-val { color: var(--accent-green); }
+.kpi-card.warm .kpi-val { color: var(--accent-warm); }
+.kpi-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+/* Sections & Cards */
+.section { padding: 0 0 26px; }
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+.content-block {
+  background-color: var(--card);
+  border: 1px solid #E1E4E8;
+  border-radius: 12px;
+  padding: 1.9rem 2.15rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+.section-title {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1A2228;
+  text-align: center;
+}
+.section-desc {
+  margin: -4px auto 20px;
+  max-width: 960px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.abstract-body p {
+  margin: 0 0 12px;
+  text-align: justify;
+}
+.abstract-body ul {
+  margin: 8px 0 4px;
+  padding-left: 20px;
+}
+.abstract-body li {
+  margin-bottom: 8px;
+  text-align: justify;
+}
+
+/* Figures */
+.fig-wrap {
+  text-align: center;
+  margin-top: 8px;
+}
+.fig-wrap img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #EAEEF2;
+  background: #FFFFFF;
+  padding: 6px;
+}
+.fig-caption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: left;
+  line-height: 1.55;
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.filter-btn {
+  border: 1px solid #C8D7E2;
+  background: #FFFFFF;
+  color: var(--ink);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+.filter-btn.active {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+/* Task Audio Cards */
+.task-card {
+  border: 1px solid #DCE3E8;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  background: #FCFBF8;
+}
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #E6E9EC;
+}
+.task-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1A2228;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lang-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+}
+.lang-tag.zh { background: var(--accent-warm-soft); color: var(--accent-warm); border: 1px solid #F3D1B8; }
+.lang-tag.en { background: var(--accent-soft); color: var(--accent); border: 1px solid #C2D9EA; }
+.task-meta {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.audio-row-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin: 12px 0 8px;
+}
+.audio-row-label:first-of-type { margin-top: 0; }
+
+.audio-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.audio-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.player-box {
+  background: #FFFFFF;
+  border: 1px solid #E1E6EA;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.player-box.ref-box {
+  background: var(--accent-warm-soft);
+  border-color: #EED1B7;
+}
+.player-box.ours-box {
+  background: var(--accent-green-soft);
+  border-color: #B4DDD3;
+}
+.player-box.stream-box {
+  background: var(--accent-soft);
+  border-color: #BDD6E8;
+}
+.player-name {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.player-box.ref-box .player-name { color: var(--accent-warm); }
+.player-box.ours-box .player-name { color: var(--accent-green); }
+.player-box.stream-box .player-name { color: var(--accent); }
+.pill-mini {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.85);
+}
+audio {
+  width: 100%;
+  height: 36px;
+  display: block;
+}
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin-top: 8px; }
+table.bench {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+table.bench th {
+  background: var(--head-bg);
+  color: #FFFFFF;
+  font-weight: 600;
+  padding: 10px 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+table.bench th:first-child { text-align: left; padding-left: 14px; }
+table.bench td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #E7ECEF;
+  text-align: center;
+  white-space: nowrap;
+}
+table.bench td:first-child { text-align: left; padding-left: 14px; font-weight: 600; }
+table.bench tr.row-ours { background: var(--accent-green-soft); }
+table.bench tr.row-stream { background: var(--accent-soft); }
+table.bench tr.row-subhead td {
+  background: #F4F6F8;
+  font-style: italic;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  padding-left: 14px;
+}
+.best { font-weight: 800; color: var(--accent-green); }
+
+
+/* Footer */
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+  padding: 10px 0 42px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+@media (max-width: 1120px) {
+  .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+  .audio-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .publication-title { font-size: 27px; }
+  .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  .audio-grid-2, .audio-grid-4 { grid-template-columns: 1fr; }
+  .container-fluid { padding: 0 14px; }
+  .content-block { padding: 1.3rem 1.2rem; }
+}
+  </style>
+</head>
+<body>
+
+<div class="container-fluid">
+  <!-- Hero -->
+  <header class="hero">
+    <div class="logo-wrap">
+      <img src="assets/tidesvc_logo.svg" alt="TideSVC Logo">
+    </div>
+    <h1 class="publication-title">TideSVC: Disentangled Bilingual Singing Voice Conversion with Pitch-Aware Interaction and Unified Streaming</h1>
+    <div class="authors-block">
+      Yingzhe Ma<sup>1</sup>, Yuzhe Liang<sup>2</sup>, Qixi Zheng<sup>2</sup>, Haina Zhu<sup>2</sup>, Kangwen Zhou<sup>1</sup>, Jianwei Yu<sup>3</sup>, Xie Chen<sup>2*</sup>
+    </div>
+    <div class="affiliations-block">
+      <sup>1</sup>University of Electronic Science and Technology of China &nbsp;&middot;&nbsp;
+      <sup>2</sup>Shanghai Jiao Tong University &nbsp;&middot;&nbsp;
+      <sup>3</sup>Alibaba Group &nbsp;&nbsp;(<sup>*</sup>Corresponding author)
+    </div>
+    <nav class="nav-pills">
+      <a class="nav-pill primary" href="https://arxiv.org/abs/2612.45736" target="_blank">Paper (arXiv)</a>
+      <a class="nav-pill primary" href="https://github.com/ABLingss/TideSvc" target="_blank">GitHub Code</a>
+      <a class="nav-pill primary" href="https://huggingface.co/ABLingss/TideSvc" target="_blank">Hugging Face</a>
+      <a class="nav-pill primary" href="https://www.modelscope.cn/models/ABLingsss/TideSvc" target="_blank">ModelScope</a>
+      <a class="nav-pill primary" href="https://huggingface.co/spaces/ABLingss/TideSvc" target="_blank">HF Space</a>
+      <a class="nav-pill" href="#demos">Audio Demos (8 ZH + 8 EN)</a>
+      <a class="nav-pill" href="#architecture">Architecture</a>
+      <a class="nav-pill" href="#results">Main Results</a>
+      <a class="nav-pill" href="#stress">Stress &amp; Subjective</a>
+      <a class="nav-pill" href="#efficiency">Efficiency</a>
+    </nav>
+  </header>
+
+  <!-- Headline KPI Strip -->
+  <div class="kpi-strip">
+    <div class="kpi-card green">
+      <div class="kpi-val">0.868 / 1.77 Hz</div>
+      <div class="kpi-label">Target SECS &amp; F0 RMSE (#1)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-val">&minus;21.24 pp</div>
+      <div class="kpi-label">2 s Local Timbre Bleed vs. HQ-SVC</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">+6.58 pp</div>
+      <div class="kpi-label">&plusmn;12 st Transposition Resilience</div>
+    </div>
+    <div class="kpi-card warm">
+      <div class="kpi-val">3.793 NMOS</div>
+      <div class="kpi-label">#1 Human Naturalness (16 Listeners)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">0.035 RTF &middot; 0.68 GiB</div>
+      <div class="kpi-label">10.1 ms Compute TTFB (RTX 4090)</div>
+    </div>
+  </div>
+
+  <!-- Abstract -->
+  <section class="section" id="abstract">
+    <div class="content-block">
+      <h2 class="section-title">Abstract &amp; Key Contributions</h2>
+      <div class="abstract-body">
+        <p>
+          Bilingual singing voice conversion (SVC) must disentangle phonetic content, melody, and speaker identity under extreme vocal prosody. However, semantic-led representations lose acoustic continuity across pitch-shifted sustained vowels, full-residual audio codecs leak source timbre within local segments, and diffusion-based SVC models typically rely on full-utterance context rather than unified streaming. We present <strong>TideSVC</strong>, a single-checkpoint Mandarin&ndash;English SVC model supporting both offline synthesis and bounded-context streaming. Guided by codec subspace probing, TideSVC restricts source inputs to content codebooks with multilingual phonetic and identity supervision, and introduces <strong>Relative Pitch-Aware Neighborhood Interaction</strong> to preserve cross-pitch continuity under a shared offline&ndash;streaming window mask. Reference-relative alignment and deterministic denoiser weight fusion further balance identity, pitch accuracy, and naturalness at zero inference cost. Across bilingual benchmarks, cross-register and pitch-shift stress audits, and a 16-listener blind study, TideSVC achieves top objective similarity and pitch fidelity, cuts local timbre leakage, and ranks first in human naturalness, while its streaming mode reaches <strong>0.035 RTF</strong>, <strong>10.1 ms compute TTFB</strong>, and <strong>0.68 GiB VRAM</strong> on RTX 4090.
+        </p>
+        <ul>
+          <li><strong>Leakage diagnosis &amp; disentangled source interface:</strong> Song-disjoint FACodec probing (49,586 clips, 73 singers) reveals that residual codebooks (R<sub>0</sub>&ndash;R<sub>2</sub>, 59.3%) dominate source-timbre leakage; restricting inputs to C<sub>0</sub>+C<sub>1</sub> with XLS-R phonetic and waveform identity supervision cuts 2 s local timbre bleed by <strong>21.24 pp</strong> vs. HQ-SVC.</li>
+          <li><strong>Window-compatible Relative Pitch-Aware Interaction:</strong> Local neighborhood message passing at WaveNet layers 16 and 20 propagates coherent formant trajectories across sustained vowels and &plusmn;12-semitone shifts while natively unifying offline and streaming windows.</li>
+          <li><strong>Single-weight offline&ndash;streaming unification:</strong> Combining reference-relative PPO alignment, XLS-R diffusion adaptation, deterministic denoiser fusion (0.35 / 0.65), and gated first-chunk periodic extension runs both modes from one 59.98M-parameter core checkpoint.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two Main Figures -->
+  <section class="section" id="architecture">
+    <div class="content-block" style="margin-bottom:22px;">
+      <h2 class="section-title">Figure 1: System Overview &amp; Training Pipeline</h2>
+      <div class="fig-wrap">
+        <img src="assets/tidesvc_overview.png" alt="Overview of TideSVC architecture and training pipeline">
+        <p class="fig-caption">
+          <strong>Overview of TideSVC.</strong> <strong>(a)</strong> A single checkpoint unifies offline synthesis and bounded-context streaming from purified FACodec content codebooks (C<sub>0</sub>+C<sub>1</sub>), source F<sub>0</sub>/voicing/volume, and target speaker conditioning <em>e</em><sub>spk</sub>, routed through a DDSP prior and WaveNet denoiser with Pitch-Aware Interaction. <strong>(b)</strong> Waveform-level SFT jointly supervises mel, identity, pitch, and XLS-R phonetics. <strong>(c)</strong> Reference-relative alignment, XLS-R adaptation, and denoiser fusion (0.35/0.65) yield the final model.
+        </p>
+      </div>
+    </div>
+
+    <div class="content-block">
+      <h2 class="section-title">Figure 2: Relative Pitch-Aware Neighborhood Interaction</h2>
+      <div class="fig-wrap">
+        <img src="assets/tidesvc_pitch_detail.png" alt="Relative Pitch-Aware Neighborhood Interaction">
+        <p class="fig-caption">
+          <strong>Relative Pitch-Aware Neighborhood Interaction</strong> (inserted before WaveNet layers 16 and 20). <strong>(a)</strong> Pairwise source F<sub>0</sub>/voicing produces affine pitch modulations (&gamma;<sub>ij</sub>, &beta;<sub>ij</sub>), while a shared window mask retrieves up to <em>k</em>=8 content-compatible neighbors (<em>R</em>=64). <strong>(b)</strong> Modulated 64-d neighbor messages are aggregated and injected via a zero-initialized residual projection.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Bilingual Audio Demos -->
+  <section class="section" id="demos">
+    <div class="content-block">
+      <h2 class="section-title">Bilingual Audio Comparison (8 Mandarin + 8 English)</h2>
+      <p class="section-desc">
+        All 16 balanced 44.1 kHz bilingual cases from our double-blind subjective evaluation (8 Mandarin + 8 English). Compare <strong>TideSVC (Offline)</strong> and <strong>TideSVC-Stream</strong> against four leading open-source zero-shot SVC baselines (HQ-SVC, SoulX-Singer-SVC, Seed-VC-Stream, YingMusic-SVC). Playing any clip automatically pauses others for instant A/B comparison.
+      </p>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">All Bilingual Cases (16)</button>
+        <button class="filter-btn" data-filter="zh">Mandarin Cases (8)</button>
+        <button class="filter-btn" data-filter="en">English Cases (8)</button>
+      </div>
+
+      <div id="demo-list"></div>
+    </div>
+  </section>
+
+  <!-- Main Benchmark Table -->
+  <section class="section" id="results">
+    <div class="content-block">
+      <h2 class="section-title">Main Objective Comparison (128-Item Bilingual Test Set)</h2>
+      <p class="section-desc">
+        Held-out 128-item bilingual singing benchmark across unseen Mandarin and English singers and independent songs.
+      </p>
+      <!-- Python-Rendered Visual Summary -->
+      <div class="fig-wrap" style="margin: 14px 0 22px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px;">
+        <img src="assets/fig_objective_2x2.png" alt="TideSVC Objective Comparison on the 128-Item Bilingual Benchmark (SECS, RPA25, F0 RMSE, Macro PER)" style="width: 100%; height: auto; display: block; border-radius: 6px;">
+      </div>
+
+      <div class="table-wrap">
+        <table class="bench">
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>SECS &uarr;</th>
+              <th>PER (%) &darr;</th>
+              <th>Macro PER (%) &darr;</th>
+              <th>F0 RMSE (Hz) &darr;</th>
+              <th>RPA25 (%) &uarr;</th>
+              <th>RPA50 (%) &uarr;</th>
+              <th>UV-F1 (%) &uarr;</th>
+              <th>NISQA &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-ours">
+              <td>TideSVC (Offline)</td>
+              <td class="best">0.868</td>
+              <td>3.43</td>
+              <td class="best">4.58</td>
+              <td class="best">1.77</td>
+              <td class="best">96.4</td>
+              <td class="best">98.5</td>
+              <td class="best">99.3</td>
+              <td>4.16</td>
+            </tr>
+            <tr class="row-stream">
+              <td>TideSVC-Stream</td>
+              <td>0.861</td>
+              <td>3.89</td>
+              <td>4.59</td>
+              <td>1.83</td>
+              <td>96.0</td>
+              <td>98.4</td>
+              <td>99.2</td>
+              <td>4.08</td>
+            </tr>
+            <tr><td>Seed-VC-Stream</td><td>0.855</td><td>4.26</td><td>6.09</td><td>4.25</td><td>78.7</td><td>94.2</td><td>98.8</td><td>4.14</td></tr>
+            <tr><td>YingMusic-SVC</td><td>0.855</td><td>3.46</td><td>4.95</td><td>3.96</td><td>78.8</td><td>94.3</td><td>98.9</td><td>4.07</td></tr>
+            <tr><td>Seed-VC</td><td>0.852</td><td class="best">3.39</td><td>5.13</td><td>4.28</td><td>78.5</td><td>93.9</td><td>98.8</td><td>4.11</td></tr>
+            <tr><td>HQ-SVC</td><td>0.824</td><td>3.68</td><td>4.83</td><td>2.68</td><td>95.2</td><td>97.8</td><td class="best">99.3</td><td>4.17</td></tr>
+            <tr><td>NeuCoSVC</td><td>0.850</td><td>48.19</td><td>51.78</td><td>4.59</td><td>93.6</td><td>96.7</td><td>98.9</td><td>3.88</td></tr>
+            <tr><td>FreeSVC</td><td>0.803</td><td>11.68</td><td>13.64</td><td>5.50</td><td>64.5</td><td>89.4</td><td>99.0</td><td>4.10</td></tr>
+            <tr><td>SoulX-Singer-SVC</td><td>0.863</td><td>5.29</td><td>7.06</td><td>3.23</td><td>92.1</td><td>96.9</td><td>99.0</td><td>4.60</td></tr>
+            <tr><td>Vevo2</td><td>0.847</td><td>7.55</td><td>10.27</td><td>17.30</td><td>41.3</td><td>66.3</td><td>96.1</td><td class="best">4.69</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stress Audits & Subjective Study -->
+  <section class="section" id="stress">
+    <div class="content-block" style="margin-bottom: 24px;">
+      <h2 class="section-title">16-Listener Double-Blind Subjective Evaluation (NMOS / SMOS / CMOS)</h2>
+      <p class="section-desc">256 ratings per system per axis across all 16 balanced bilingual items (8 Mandarin, 8 English) and all 9 evaluated systems.</p>
+      <div class="fig-wrap" style="margin: 14px 0 22px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px;">
+        <img src="assets/fig_subjective_1x3.png" alt="16-Listener Double-Blind Subjective Evaluation (NMOS, SMOS, CMOS)" style="width: 100%; height: auto; display: block; border-radius: 6px;">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="content-block">
+        <h2 class="section-title" style="font-size:21px;">Local Timbre Leakage &amp; &plusmn;12 st Pitch-Shift Audits</h2>
+        <p class="section-desc">Paired comparison against HQ-SVC on 112 cross-register pairs and 427 controlled pitch shifts ({&minus;12, &minus;6, &minus;3, 0, +3, +6, +12} st).</p>
+        <div class="table-wrap">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>Benchmark &amp; Metric</th>
+                <th>HQ-SVC</th>
+                <th>TideSVC</th>
+                <th>&Delta; (Ours &minus; HQ)</th>
+                <th>95% CI</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-subhead"><td colspan="5">Cross-register leakage audit (112 pairs, 2 s sliding windows)</td></tr>
+              <tr><td>ECAPA2 2 s local source-closer &darr;</td><td>47.62%</td><td class="best">26.38%</td><td class="best">&minus;21.24 pp</td><td>[&minus;30.43, &minus;11.29]</td></tr>
+              <tr><td>ECAPA2 utt. target-closer &uarr;</td><td>54.46%</td><td class="best">76.79%</td><td class="best">+22.32 pp</td><td>[+8.93, +37.50]</td></tr>
+              <tr><td>Resemblyzer utt. target-closer &uarr;</td><td>43.75%</td><td class="best">77.68%</td><td class="best">+33.93 pp</td><td>[+23.21, +45.54]</td></tr>
+              <tr class="row-subhead"><td colspan="5">Controlled 7-level pitch shifts (427 items, &plusmn;12 st)</td></tr>
+              <tr><td>Absolute RPA25 (7 levels) &uarr;</td><td>77.0%</td><td class="best">89.8%</td><td class="best">+12.8 pp</td><td>&mdash;</td></tr>
+              <tr><td>Absolute F0 RMSE (Hz) &darr;</td><td>31.82</td><td class="best">5.96</td><td class="best">&minus;25.86 Hz</td><td>&mdash;</td></tr>
+              <tr><td>Transposition DiD (RPA25) &uarr;</td><td>&mdash;</td><td>&mdash;</td><td class="best">+6.58 pp</td><td>[+4.86, +8.28]</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="content-block">
+        <h2 class="section-title" style="font-size:21px;">16-Listener Double-Blind Subjective Study</h2>
+        <p class="section-desc">256 ratings per system per axis across the 16 balanced bilingual items (8 Mandarin, 8 English) featured above.</p>
+        <div class="table-wrap">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>System</th>
+                <th>NMOS &uarr;</th>
+                <th>SMOS &uarr;</th>
+                <th>CMOS &uarr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-ours"><td>TideSVC (Offline)</td><td class="best">3.793</td><td class="best">3.453</td><td>4.180</td></tr>
+              <tr class="row-stream"><td>TideSVC-Stream</td><td>3.543</td><td>3.449</td><td>4.031</td></tr>
+              <tr><td>HQ-SVC</td><td>3.668</td><td>3.305</td><td class="best">4.211</td></tr>
+              <tr><td>SoulX-Singer-SVC</td><td>3.555</td><td>3.320</td><td>3.672</td></tr>
+              <tr><td>Vevo2</td><td>3.438</td><td>3.148</td><td>3.527</td></tr>
+              <tr><td>Seed-VC-Stream</td><td>2.988</td><td>3.340</td><td>4.035</td></tr>
+              <tr><td>YingMusic-SVC</td><td>2.879</td><td>3.164</td><td>3.934</td></tr>
+              <tr><td>NeuCoSVC</td><td>2.273</td><td>2.406</td><td>3.027</td></tr>
+              <tr><td>FreeSVC</td><td>1.961</td><td>2.262</td><td>3.156</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Efficiency -->
+  <section class="section" id="efficiency">
+    <div class="content-block">
+      <h2 class="section-title">Single-GPU RTX 4090 End-to-End Efficiency</h2>
+      <p class="section-desc">Request-level benchmarking on the 128-item bilingual test set including audio I/O, frontend extraction, and waveform synthesis.</p>
+      <div class="fig-wrap" style="margin: 14px 0 22px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px;">
+        <img src="assets/fig_efficiency_1x3.png" alt="Single-GPU RTX 4090 End-to-End Inference Efficiency (RTF, Peak VRAM, Streaming TTFB)" style="width: 100%; height: auto; display: block; border-radius: 6px;">
+      </div>
+      <div class="table-wrap">
+        <table class="bench">
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Mode</th>
+              <th>RTF &darr;</th>
+              <th>First-Frame Latency (ms) &darr;</th>
+              <th>Full-File Latency (ms) &darr;</th>
+              <th>Peak VRAM (GiB) &darr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-stream">
+              <td>TideSVC-Stream</td>
+              <td>Streaming</td>
+              <td class="best">0.035</td>
+              <td class="best">450.3 <em>(10.1 compute)</em></td>
+              <td>&mdash;</td>
+              <td class="best">0.68</td>
+            </tr>
+            <tr><td>Seed-VC-Stream</td><td>Streaming</td><td>0.207</td><td>1,201.5</td><td>&mdash;</td><td>2.29</td></tr>
+            <tr class="row-ours">
+              <td>TideSVC</td>
+              <td>Offline</td>
+              <td>0.073</td>
+              <td>&mdash;</td>
+              <td class="best">441.5</td>
+              <td>1.66</td>
+            </tr>
+            <tr><td>FreeSVC</td><td>Offline</td><td>0.104</td><td>&mdash;</td><td>618.7</td><td>1.26</td></tr>
+            <tr><td>HQ-SVC</td><td>Offline</td><td>0.161</td><td>&mdash;</td><td>940.4</td><td>1.37</td></tr>
+            <tr><td>Seed-VC</td><td>Offline</td><td>0.177</td><td>&mdash;</td><td>1,028.9</td><td>2.30</td></tr>
+            <tr><td>Vevo2</td><td>Offline</td><td>0.210</td><td>&mdash;</td><td>1,234.1</td><td>5.42</td></tr>
+            <tr><td>SoulX-Singer-SVC</td><td>Offline</td><td>0.275</td><td>&mdash;</td><td>1,594.3</td><td>2.05</td></tr>
+            <tr><td>YingMusic-SVC</td><td>Offline</td><td>0.304</td><td>&mdash;</td><td>1,763.4</td><td>2.28</td></tr>
+            <tr><td>NeuCoSVC</td><td>Offline</td><td>0.502</td><td>&mdash;</td><td>3,011.9</td><td>2.40</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <strong>Responsible Use Notice:</strong> All audio samples on this page are provided strictly for academic peer review and research demonstration. Singing voice conversion models must only be used with lawful authorization and performer consent.
+  </footer>
+</div>
+
+<script>
+const TASKS = [
+  { id: "task-01", lang: "zh", label: "Mandarin Case 01" },
+  { id: "task-02", lang: "zh", label: "Mandarin Case 02" },
+  { id: "task-03", lang: "zh", label: "Mandarin Case 03" },
+  { id: "task-04", lang: "zh", label: "Mandarin Case 04" },
+  { id: "task-09", lang: "zh", label: "Mandarin Case 05" },
+  { id: "task-10", lang: "zh", label: "Mandarin Case 06" },
+  { id: "task-11", lang: "zh", label: "Mandarin Case 07" },
+  { id: "task-12", lang: "zh", label: "Mandarin Case 08" },
+  { id: "task-05", lang: "en", label: "English Case 01" },
+  { id: "task-06", lang: "en", label: "English Case 02" },
+  { id: "task-07", lang: "en", label: "English Case 03" },
+  { id: "task-08", lang: "en", label: "English Case 04" },
+  { id: "task-13", lang: "en", label: "English Case 05" },
+  { id: "task-14", lang: "en", label: "English Case 06" },
+  { id: "task-15", lang: "en", label: "English Case 07" },
+  { id: "task-16", lang: "en", label: "English Case 08" }
+];
+
+const BASELINES = [
+  "HQ-SVC",
+  "SoulX-Singer-SVC",
+  "Seed-VC-Stream",
+  "YingMusic-SVC"
+];
+
+function makePlayer(title, src, cls = "", badge = "") {
+  return `
+    <div class="player-box ${cls}">
+      <div class="player-name">
+        <span>${title}</span>
+        ${badge ? `<span class="pill-mini">${badge}</span>` : ""}
+      </div>
+      <audio controls preload="none" src="${src}"></audio>
+    </div>
+  `;
+}
+
+function renderTasks(filter = "all") {
+  const container = document.getElementById("demo-list");
+  const filtered = filter === "all" ? TASKS : TASKS.filter(t => t.lang === filter);
+  container.innerHTML = filtered.map(t => {
+    const langText = t.lang === "zh" ? "Mandarin" : "English";
+    const base = `audio/${t.id}`;
+    const refsHtml =
+      makePlayer("Source Singing", `${base}/source.wav`, "ref-box", "Content & Melody") +
+      makePlayer("Target Singer Reference", `${base}/prompt.wav`, "ref-box", "Target Timbre");
+    const oursHtml =
+      makePlayer("TideSVC (Offline)", `${base}/TideSVC.wav`, "ours-box", "Ours") +
+      makePlayer("TideSVC-Stream", `${base}/TideSVC-Stream.wav`, "stream-box", "Ours · Streaming");
+    const baseHtml = BASELINES.map(b => makePlayer(b, `${base}/${b}.wav`)).join("");
+
+    return `
+      <div class="task-card" data-lang="${t.lang}">
+        <div class="task-header">
+          <div class="task-title">
+            <span>${t.label}</span>
+            <span class="lang-tag ${t.lang}">${langText}</span>
+          </div>
+          <div class="task-meta">44.1 kHz &middot; Unseen Singer Pair &middot; 6 Systems</div>
+        </div>
+        <div class="audio-row-label">Input References</div>
+        <div class="audio-grid-2">${refsHtml}</div>
+        <div class="audio-row-label">Proposed (Single Checkpoint)</div>
+        <div class="audio-grid-2">${oursHtml}</div>
+        <div class="audio-row-label">Leading Zero-Shot Baselines</div>
+        <div class="audio-grid-4">${baseHtml}</div>
+      </div>
+    `;
+  }).join("");
+
+  const players = container.querySelectorAll("audio");
+  players.forEach(p => {
+    p.addEventListener("play", () => {
+      players.forEach(other => {
+        if (other !== p && !other.paused) other.pause();
+      });
+    });
+  });
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTasks(btn.dataset.filter);
+  });
+});
+
+renderTasks("all");
+</script>
+
+</body>
+</html>
