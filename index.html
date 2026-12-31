@@ -485,22 +485,12 @@ table.bench tr.row-subhead td {
       </div>
     </div>
 
-    <div class="content-block" style="margin-bottom:22px;">
+    <div class="content-block">
       <h2 class="section-title">Figure 2: Relative Pitch-Aware Neighborhood Interaction</h2>
       <div class="fig-wrap">
         <img src="assets/tidesvc_pitch_detail.png" alt="Relative Pitch-Aware Neighborhood Interaction">
         <p class="fig-caption">
           <strong>Relative Pitch-Aware Neighborhood Interaction</strong> (before WaveNet layers 16 and 20). <strong>(a)</strong> Pairwise F<sub>0</sub>/voicing produces modulations (&gamma;<sub>ij</sub>, &beta;<sub>ij</sub>) while a shared window mask retrieves up to <em>k</em>=8 neighbors (<em>R</em>=64). <strong>(b)</strong> Modulated 64-d messages are aggregated via a zero-initialized projection.
-        </p>
-      </div>
-    </div>
-
-    <div class="content-block">
-      <h2 class="section-title">Figure 3: Unified Bounded-Context Streaming Pipeline</h2>
-      <div class="fig-wrap">
-        <img src="assets/tidesvc_streaming_pipeline.png" alt="Unified Bounded-Context Streaming Pipeline" style="max-width: 920px;">
-        <p class="fig-caption">
-          <strong>Unified Streaming Pipeline.</strong> Without retraining, the same 60M checkpoint runs 32-frame default streaming (371.5 ms buffering, 0.035 RTF) or 12-frame overlap-smoothed low-latency streaming (185.8 ms buffering, 194.3 ms warm latency, 0.66 GiB VRAM) inside a shared 176-frame denoiser window.
         </p>
       </div>
     </div>
@@ -589,62 +579,60 @@ table.bench tr.row-subhead td {
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="content-block">
-        <h2 class="section-title" style="font-size:21px;">Local Timbre Leakage &amp; &plusmn;12 st Pitch-Shift Audits</h2>
-        <p class="section-desc">Paired comparison against HQ-SVC on 112 cross-register pairs and 427 controlled pitch shifts ({&minus;12, &minus;6, &minus;3, 0, +3, +6, +12} st).</p>
-        <div class="table-wrap">
-          <table class="bench">
-            <thead>
-              <tr>
-                <th>Benchmark &amp; Metric</th>
-                <th>HQ-SVC</th>
-                <th>TideSVC</th>
-                <th>&Delta; (Ours &minus; HQ)</th>
-                <th>95% CI</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="row-subhead"><td colspan="5">Cross-register leakage audit (112 pairs, 2 s sliding windows)</td></tr>
-              <tr><td>ECAPA2 2 s local source-closer &darr;</td><td>47.62%</td><td class="best">26.38%</td><td class="best">&minus;21.24 pp</td><td>[&minus;30.43, &minus;11.29]</td></tr>
-              <tr><td>Resemblyzer 2 s local source-closer &darr;</td><td>53.28%</td><td class="best">27.48%</td><td class="best">&minus;25.80 pp</td><td>[&minus;34.86, &minus;18.65]</td></tr>
-              <tr><td>ECAPA2 utt. target-closer &uarr;</td><td>54.46%</td><td class="best">76.79%</td><td class="best">+22.32 pp</td><td>[+8.93, +37.50]</td></tr>
-              <tr><td>Resemblyzer utt. target-closer &uarr;</td><td>43.75%</td><td class="best">77.68%</td><td class="best">+33.93 pp</td><td>[+23.21, +45.54]</td></tr>
-              <tr class="row-subhead"><td colspan="5">Controlled 7-level pitch shifts (427 items, &plusmn;12 st)</td></tr>
-              <tr><td>Absolute RPA25 (7 levels) &uarr;</td><td>77.0%</td><td class="best">89.8%</td><td class="best">+12.8 pp</td><td>6/7 levels sig.</td></tr>
-              <tr><td>Absolute F0 RMSE (Hz) &darr;</td><td>31.82</td><td class="best">5.96</td><td class="best">&minus;25.86 Hz</td><td>7/7 levels sig.</td></tr>
-              <tr><td>Transposition DiD (RPA25) &uarr;</td><td>&mdash;</td><td>&mdash;</td><td class="best">+6.58 pp</td><td>[+4.86, +8.28]</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <div class="content-block" style="margin-bottom: 24px;">
+      <h2 class="section-title">Local Timbre Leakage &amp; &plusmn;12 st Pitch-Shift Audits</h2>
+      <p class="section-desc">Paired comparison against HQ-SVC on 112 cross-register pairs and 427 controlled pitch shifts ({&minus;12, &minus;6, &minus;3, 0, +3, +6, +12} st).</p>
+      <div class="table-wrap">
+        <table class="bench">
+          <thead>
+            <tr>
+              <th>Benchmark &amp; Metric</th>
+              <th>HQ-SVC</th>
+              <th>TideSVC</th>
+              <th>&Delta; (Ours &minus; HQ)</th>
+              <th>95% CI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-subhead"><td colspan="5">Cross-register leakage audit (112 pairs, 2 s sliding windows)</td></tr>
+            <tr><td>ECAPA2 2 s local source-closer &darr;</td><td>47.62%</td><td class="best">26.38%</td><td class="best">&minus;21.24 pp</td><td>[&minus;30.43, &minus;11.29]</td></tr>
+            <tr><td>Resemblyzer 2 s local source-closer &darr;</td><td>53.28%</td><td class="best">27.48%</td><td class="best">&minus;25.80 pp</td><td>[&minus;34.86, &minus;18.65]</td></tr>
+            <tr><td>ECAPA2 utt. target-closer &uarr;</td><td>54.46%</td><td class="best">76.79%</td><td class="best">+22.32 pp</td><td>[+8.93, +37.50]</td></tr>
+            <tr><td>Resemblyzer utt. target-closer &uarr;</td><td>43.75%</td><td class="best">77.68%</td><td class="best">+33.93 pp</td><td>[+23.21, +45.54]</td></tr>
+            <tr class="row-subhead"><td colspan="5">Controlled 7-level pitch shifts (427 items, &plusmn;12 st)</td></tr>
+            <tr><td>Absolute RPA25 (7 levels) &uarr;</td><td>77.0%</td><td class="best">89.8%</td><td class="best">+12.8 pp</td><td>6/7 levels sig.</td></tr>
+            <tr><td>Absolute F0 RMSE (Hz) &darr;</td><td>31.82</td><td class="best">5.96</td><td class="best">&minus;25.86 Hz</td><td>7/7 levels sig.</td></tr>
+            <tr><td>Transposition DiD (RPA25) &uarr;</td><td>&mdash;</td><td>&mdash;</td><td class="best">+6.58 pp</td><td>[+4.86, +8.28]</td></tr>
+          </tbody>
+        </table>
       </div>
+    </div>
 
-      <div class="content-block">
-        <h2 class="section-title" style="font-size:21px;">Subjective Listening Scores (Table 5)</h2>
-        <p class="section-desc">256 ratings per system per axis across the 16 balanced bilingual items (8 Mandarin, 8 English) featured above.</p>
-        <div class="table-wrap">
-          <table class="bench">
-            <thead>
-              <tr>
-                <th>System</th>
-                <th>NMOS &uarr;</th>
-                <th>SMOS &uarr;</th>
-                <th>CMOS &uarr;</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="row-ours"><td>TideSVC (offline)</td><td class="best">3.793</td><td class="best">3.453</td><td>4.180</td></tr>
-              <tr class="row-stream"><td>TideSVC (streaming)</td><td>3.543</td><td>3.449</td><td>4.031</td></tr>
-              <tr><td>HQ-SVC</td><td>3.668</td><td>3.305</td><td class="best">4.211</td></tr>
-              <tr><td>SoulX-Singer</td><td>3.555</td><td>3.320</td><td>3.672</td></tr>
-              <tr><td>Vevo2</td><td>3.438</td><td>3.148</td><td>3.527</td></tr>
-              <tr><td>Seed-VC (streaming)</td><td>2.988</td><td>3.340</td><td>4.035</td></tr>
-              <tr><td>YingMusic-SVC</td><td>2.879</td><td>3.164</td><td>3.934</td></tr>
-              <tr><td>NeuCoSVC</td><td>2.273</td><td>2.406</td><td>3.027</td></tr>
-              <tr><td>FreeSVC</td><td>1.961</td><td>2.262</td><td>3.156</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <div class="content-block">
+      <h2 class="section-title">Subjective Listening Scores (Table 5)</h2>
+      <p class="section-desc">256 ratings per system per axis across the 16 balanced bilingual items (8 Mandarin, 8 English) featured above.</p>
+      <div class="table-wrap">
+        <table class="bench">
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>NMOS &uarr;</th>
+              <th>SMOS &uarr;</th>
+              <th>CMOS &uarr;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-ours"><td>TideSVC (offline)</td><td class="best">3.793</td><td class="best">3.453</td><td>4.180</td></tr>
+            <tr class="row-stream"><td>TideSVC (streaming)</td><td>3.543</td><td>3.449</td><td>4.031</td></tr>
+            <tr><td>HQ-SVC</td><td>3.668</td><td>3.305</td><td class="best">4.211</td></tr>
+            <tr><td>SoulX-Singer</td><td>3.555</td><td>3.320</td><td>3.672</td></tr>
+            <tr><td>Vevo2</td><td>3.438</td><td>3.148</td><td>3.527</td></tr>
+            <tr><td>Seed-VC (streaming)</td><td>2.988</td><td>3.340</td><td>4.035</td></tr>
+            <tr><td>YingMusic-SVC</td><td>2.879</td><td>3.164</td><td>3.934</td></tr>
+            <tr><td>NeuCoSVC</td><td>2.273</td><td>2.406</td><td>3.027</td></tr>
+            <tr><td>FreeSVC</td><td>1.961</td><td>2.262</td><td>3.156</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
