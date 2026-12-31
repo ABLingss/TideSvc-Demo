@@ -451,8 +451,8 @@ table.bench tr.row-subhead td {
       <div class="kpi-label">#1 Human Naturalness (16 Listeners)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-val">0.035 RTF &middot; 0.68 GiB</div>
-      <div class="kpi-label">10.1 ms Compute TTFB (RTX 4090)</div>
+      <div class="kpi-val">194.3 ms &middot; 0.66 GiB</div>
+      <div class="kpi-label">12f Low-Lat. (32f: 0.035 RTF)</div>
     </div>
   </div>
 
@@ -462,35 +462,45 @@ table.bench tr.row-subhead td {
       <h2 class="section-title">Abstract &amp; Key Contributions</h2>
       <div class="abstract-body">
         <p>
-          Bilingual singing voice conversion (SVC) must disentangle phonetic content, melody, and speaker identity under extreme vocal prosody. However, semantic-led representations lose acoustic continuity across pitch-shifted sustained vowels, full-residual audio codecs leak source timbre within local segments, and diffusion-based SVC models typically rely on full-utterance context rather than unified streaming. We present <strong>TideSVC</strong>, a single-checkpoint Mandarin&ndash;English SVC model supporting both offline synthesis and bounded-context streaming. Guided by codec subspace probing, TideSVC restricts source inputs to content codebooks with multilingual phonetic and identity supervision, and introduces <strong>Relative Pitch-Aware Neighborhood Interaction</strong> to preserve cross-pitch continuity under a shared offline&ndash;streaming window mask. Reference-relative alignment and deterministic denoiser weight fusion further balance identity, pitch accuracy, and naturalness at zero inference cost. Across bilingual benchmarks, cross-register and pitch-shift stress audits, and a 16-listener blind study, TideSVC achieves top objective similarity and pitch fidelity, cuts local timbre leakage, and ranks first in human naturalness, while its streaming mode reaches <strong>0.035 RTF</strong>, <strong>10.1 ms compute TTFB</strong>, and <strong>0.68 GiB VRAM</strong> on RTX 4090.
+          Zero-shot singing voice conversion transforms a source singer's voice into an unseen target timbre while preserving the original lyrics and melody. Unlike speech, singing stretches vowels across wide pitch ranges, making it difficult to keep pitch stable on long notes while avoiding local source timbre leakage. Most high-fidelity systems also rely on full-utterance context, which prevents direct real-time streaming. We propose <strong>TideSVC</strong>, a compact bilingual framework for singing voice conversion. Using speaker probing, we show that codec residuals carry hidden source identity, motivating TideSVC to retain only content features and suppress source timbre leakage. To preserve lyrics, melody, and target identity, TideSVC conditions synthesis on explicit pitch and adds auxiliary phonetic and speaker-identity supervision during training. TideSVC also replaces global attention with local frame interaction conditioned on pitch. A preference alignment step then balances fidelity and naturalness. We evaluate TideSVC against seven recent baselines across bilingual benchmarks, five stress suites, fine-grained diagnostics on sustained notes and local leakage, and a blind listening study. It consistently outperforms strong open-source systems in speaker similarity, pitch accuracy, and naturalness, while maintaining competitive lyric intelligibility and sharply cutting local timbre leakage. Without retraining, the same weights also deliver fast, low-memory real-time streaming with adjustable latency.
         </p>
         <ul>
-          <li><strong>Leakage diagnosis &amp; disentangled source interface:</strong> Song-disjoint FACodec probing (49,586 clips, 73 singers) reveals that residual codebooks (R<sub>0</sub>&ndash;R<sub>2</sub>, 59.3%) dominate source-timbre leakage; restricting inputs to C<sub>0</sub>+C<sub>1</sub> with XLS-R phonetic and waveform identity supervision cuts 2 s local timbre bleed by <strong>21.24 pp</strong> vs. HQ-SVC.</li>
-          <li><strong>Window-compatible Relative Pitch-Aware Interaction:</strong> Local neighborhood message passing at WaveNet layers 16 and 20 propagates coherent formant trajectories across sustained vowels and &plusmn;12-semitone shifts while natively unifying offline and streaming windows.</li>
-          <li><strong>Single-weight offline&ndash;streaming unification:</strong> Combining reference-relative PPO alignment, XLS-R diffusion adaptation, deterministic denoiser fusion (0.35 / 0.65), and gated first-chunk periodic extension runs both modes from one 59.98M-parameter core checkpoint.</li>
+          <li><strong>Unified offline and streaming framework:</strong> A 60M-parameter bilingual SVC model supporting both offline synthesis and real-time streaming from one set of weights, dropping speaker-bearing codec residuals and replacing global attention with local pitch-conditioned interaction.</li>
+          <li><strong>Strong empirical performance and flexible streaming:</strong> Leads speaker similarity, pitch accuracy, and human naturalness across Mandarin and English benchmarks while cutting 2 s local timbre leakage by <strong>&gt;21 pp</strong> vs. HQ-SVC; the same checkpoint runs streaming at <strong>0.035 RTF</strong> (32f) or <strong>194.3 ms</strong> warm latency / <strong>0.66 GiB VRAM</strong> (12f) without retraining.</li>
+          <li><strong>Diagnostic analysis and design insights:</strong> Explains <em>why</em> current systems fail&mdash;pitch drift grows with vowel duration, local timbre leakage spikes on wide pitch spans (&gt;6 st) rather than gender mismatch alone, and short streaming windows hit a buffering knee near 186 ms.</li>
         </ul>
       </div>
     </div>
   </section>
 
-  <!-- Two Main Figures -->
+  <!-- Architecture Figures -->
   <section class="section" id="architecture">
     <div class="content-block" style="margin-bottom:22px;">
       <h2 class="section-title">Figure 1: System Overview &amp; Training Pipeline</h2>
       <div class="fig-wrap">
         <img src="assets/tidesvc_overview.png" alt="Overview of TideSVC architecture and training pipeline">
         <p class="fig-caption">
-          <strong>Overview of TideSVC.</strong> <strong>(a)</strong> A single checkpoint unifies offline synthesis and bounded-context streaming from purified FACodec content codebooks (C<sub>0</sub>+C<sub>1</sub>), source F<sub>0</sub>/voicing/volume, and target speaker conditioning <em>e</em><sub>spk</sub>, routed through a DDSP prior and WaveNet denoiser with Pitch-Aware Interaction. <strong>(b)</strong> Waveform-level SFT jointly supervises mel, identity, pitch, and XLS-R phonetics. <strong>(c)</strong> Reference-relative alignment, XLS-R adaptation, and denoiser fusion (0.35/0.65) yield the final model.
+          <strong>Overview of TideSVC.</strong> <strong>(a)</strong> A single checkpoint unifies offline synthesis and streaming from FACodec content codebooks (C<sub>0</sub>+C<sub>1</sub>), source F<sub>0</sub>/voicing/volume, and target embedding <em>e</em><sub>spk</sub>. <strong>(b)</strong> Waveform SFT supervises mel, identity, pitch, and XLS-R phonetics. <strong>(c)</strong> Reference-relative alignment, adaptation, and denoiser fusion (0.35/0.65) yield the final model.
+        </p>
+      </div>
+    </div>
+
+    <div class="content-block" style="margin-bottom:22px;">
+      <h2 class="section-title">Figure 2: Relative Pitch-Aware Neighborhood Interaction</h2>
+      <div class="fig-wrap">
+        <img src="assets/tidesvc_pitch_detail.png" alt="Relative Pitch-Aware Neighborhood Interaction">
+        <p class="fig-caption">
+          <strong>Relative Pitch-Aware Neighborhood Interaction</strong> (before WaveNet layers 16 and 20). <strong>(a)</strong> Pairwise F<sub>0</sub>/voicing produces modulations (&gamma;<sub>ij</sub>, &beta;<sub>ij</sub>) while a shared window mask retrieves up to <em>k</em>=8 neighbors (<em>R</em>=64). <strong>(b)</strong> Modulated 64-d messages are aggregated via a zero-initialized projection.
         </p>
       </div>
     </div>
 
     <div class="content-block">
-      <h2 class="section-title">Figure 2: Relative Pitch-Aware Neighborhood Interaction</h2>
+      <h2 class="section-title">Figure 3: Unified Bounded-Context Streaming Pipeline</h2>
       <div class="fig-wrap">
-        <img src="assets/tidesvc_pitch_detail.png" alt="Relative Pitch-Aware Neighborhood Interaction">
+        <img src="assets/tidesvc_streaming_pipeline.png" alt="Unified Bounded-Context Streaming Pipeline" style="max-width: 920px;">
         <p class="fig-caption">
-          <strong>Relative Pitch-Aware Neighborhood Interaction</strong> (inserted before WaveNet layers 16 and 20). <strong>(a)</strong> Pairwise source F<sub>0</sub>/voicing produces affine pitch modulations (&gamma;<sub>ij</sub>, &beta;<sub>ij</sub>), while a shared window mask retrieves up to <em>k</em>=8 content-compatible neighbors (<em>R</em>=64). <strong>(b)</strong> Modulated 64-d neighbor messages are aggregated and injected via a zero-initialized residual projection.
+          <strong>Unified Streaming Pipeline.</strong> Without retraining, the same 60M checkpoint runs 32-frame default streaming (371.5 ms buffering, 0.035 RTF) or 12-frame overlap-smoothed low-latency streaming (185.8 ms buffering, 194.3 ms warm latency, 0.66 GiB VRAM) inside a shared 176-frame denoiser window.
         </p>
       </div>
     </div>
@@ -501,7 +511,7 @@ table.bench tr.row-subhead td {
     <div class="content-block">
       <h2 class="section-title">Bilingual Audio Comparison (8 Mandarin + 8 English)</h2>
       <p class="section-desc">
-        All 16 balanced 44.1 kHz bilingual cases from our double-blind subjective evaluation (8 Mandarin + 8 English). Compare <strong>TideSVC (Offline)</strong> and <strong>TideSVC-Stream</strong> against four leading open-source zero-shot SVC baselines (HQ-SVC, SoulX-Singer-SVC, Seed-VC-Stream, YingMusic-SVC). Playing any clip automatically pauses others for instant A/B comparison.
+        All 16 balanced 44.1 kHz bilingual cases from our double-blind subjective evaluation (8 Mandarin + 8 English). Compare <strong>TideSVC (offline)</strong> and <strong>TideSVC (streaming)</strong> against four leading open-source zero-shot SVC baselines (HQ-SVC, SoulX-Singer, Seed-VC (streaming), YingMusic-SVC). Playing any clip automatically pauses others for instant A/B comparison.
       </p>
 
       <div class="filter-bar">
@@ -533,7 +543,6 @@ table.bench tr.row-subhead td {
               <th>System</th>
               <th>SECS &uarr;</th>
               <th>PER (%) &darr;</th>
-              <th>Macro PER (%) &darr;</th>
               <th>F0 RMSE (Hz) &darr;</th>
               <th>RPA25 (%) &uarr;</th>
               <th>RPA50 (%) &uarr;</th>
@@ -542,36 +551,28 @@ table.bench tr.row-subhead td {
             </tr>
           </thead>
           <tbody>
-            <tr class="row-ours">
-              <td>TideSVC (Offline)</td>
-              <td class="best">0.868</td>
-              <td>3.43</td>
-              <td class="best">4.58</td>
-              <td class="best">1.77</td>
-              <td class="best">96.4</td>
-              <td class="best">98.5</td>
-              <td class="best">99.3</td>
-              <td>4.16</td>
-            </tr>
-            <tr class="row-stream">
-              <td>TideSVC-Stream</td>
-              <td>0.861</td>
-              <td>3.89</td>
-              <td>4.59</td>
-              <td>1.83</td>
-              <td>96.0</td>
-              <td>98.4</td>
-              <td>99.2</td>
-              <td>4.08</td>
-            </tr>
-            <tr><td>Seed-VC-Stream</td><td>0.855</td><td>4.26</td><td>6.09</td><td>4.25</td><td>78.7</td><td>94.2</td><td>98.8</td><td>4.14</td></tr>
-            <tr><td>YingMusic-SVC</td><td>0.855</td><td>3.46</td><td>4.95</td><td>3.96</td><td>78.8</td><td>94.3</td><td>98.9</td><td>4.07</td></tr>
-            <tr><td>Seed-VC</td><td>0.852</td><td class="best">3.39</td><td>5.13</td><td>4.28</td><td>78.5</td><td>93.9</td><td>98.8</td><td>4.11</td></tr>
-            <tr><td>HQ-SVC</td><td>0.824</td><td>3.68</td><td>4.83</td><td>2.68</td><td>95.2</td><td>97.8</td><td class="best">99.3</td><td>4.17</td></tr>
-            <tr><td>NeuCoSVC</td><td>0.850</td><td>48.19</td><td>51.78</td><td>4.59</td><td>93.6</td><td>96.7</td><td>98.9</td><td>3.88</td></tr>
-            <tr><td>FreeSVC</td><td>0.803</td><td>11.68</td><td>13.64</td><td>5.50</td><td>64.5</td><td>89.4</td><td>99.0</td><td>4.10</td></tr>
-            <tr><td>SoulX-Singer-SVC</td><td>0.863</td><td>5.29</td><td>7.06</td><td>3.23</td><td>92.1</td><td>96.9</td><td>99.0</td><td>4.60</td></tr>
-            <tr><td>Vevo2</td><td>0.847</td><td>7.55</td><td>10.27</td><td>17.30</td><td>41.3</td><td>66.3</td><td>96.1</td><td class="best">4.69</td></tr>
+            <tr class="row-subhead"><td colspan="8">Mandarin singing (96 items)</td></tr>
+            <tr class="row-ours"><td>TideSVC (offline)</td><td class="best">0.872</td><td>2.28</td><td class="best">1.84</td><td class="best">96.3</td><td class="best">98.4</td><td class="best">99.3</td><td>4.12</td></tr>
+            <tr class="row-stream"><td>TideSVC (streaming)</td><td>0.863</td><td>3.18</td><td>1.87</td><td>96.0</td><td>98.3</td><td>99.2</td><td>4.02</td></tr>
+            <tr><td>HQ-SVC</td><td>0.830</td><td>2.53</td><td>2.97</td><td>94.9</td><td>97.6</td><td>99.2</td><td>4.14</td></tr>
+            <tr><td>YingMusic-SVC</td><td>0.861</td><td>1.96</td><td>4.07</td><td>79.5</td><td>94.4</td><td>98.9</td><td>4.07</td></tr>
+            <tr><td>Seed-VC (offline)</td><td>0.856</td><td class="best">1.66</td><td>4.53</td><td>78.8</td><td>93.8</td><td>98.8</td><td>4.11</td></tr>
+            <tr><td>Seed-VC (streaming)</td><td>0.859</td><td>2.44</td><td>4.33</td><td>79.0</td><td>94.1</td><td>98.7</td><td>4.13</td></tr>
+            <tr><td>SoulX-Singer</td><td>0.869</td><td>3.53</td><td>3.25</td><td>92.4</td><td>97.1</td><td>98.9</td><td>4.64</td></tr>
+            <tr><td>Vevo2</td><td>0.851</td><td>4.83</td><td>14.54</td><td>42.5</td><td>67.4</td><td>96.1</td><td class="best">4.76</td></tr>
+            <tr><td>FreeSVC</td><td>0.806</td><td>9.71</td><td>5.77</td><td>64.9</td><td>89.6</td><td>98.9</td><td>4.08</td></tr>
+            <tr><td>NeuCoSVC</td><td>0.859</td><td>44.61</td><td>3.80</td><td>93.9</td><td>96.9</td><td>99.0</td><td>3.93</td></tr>
+            <tr class="row-subhead"><td colspan="8">English singing (32 items)</td></tr>
+            <tr class="row-ours"><td>TideSVC (offline)</td><td>0.855</td><td>6.89</td><td class="best">1.56</td><td class="best">96.5</td><td class="best">98.7</td><td>99.3</td><td>4.27</td></tr>
+            <tr class="row-stream"><td>TideSVC (streaming)</td><td class="best">0.856</td><td class="best">6.01</td><td>1.70</td><td>96.1</td><td>98.5</td><td>99.2</td><td>4.25</td></tr>
+            <tr><td>HQ-SVC</td><td>0.805</td><td>7.13</td><td>1.81</td><td>95.8</td><td>98.4</td><td class="best">99.4</td><td>4.26</td></tr>
+            <tr><td>YingMusic-SVC</td><td>0.836</td><td>7.95</td><td>3.63</td><td>77.0</td><td>93.9</td><td>98.9</td><td>4.06</td></tr>
+            <tr><td>Seed-VC (offline)</td><td>0.840</td><td>8.61</td><td>3.52</td><td>77.3</td><td>94.3</td><td>98.9</td><td>4.12</td></tr>
+            <tr><td>Seed-VC (streaming)</td><td>0.844</td><td>9.74</td><td>4.01</td><td>77.7</td><td>94.4</td><td>98.9</td><td>4.17</td></tr>
+            <tr><td>SoulX-Singer</td><td>0.846</td><td>10.58</td><td>3.19</td><td>91.3</td><td>96.4</td><td>99.0</td><td class="best">4.50</td></tr>
+            <tr><td>Vevo2</td><td>0.833</td><td>15.71</td><td>25.58</td><td>37.7</td><td>62.9</td><td>95.9</td><td>4.47</td></tr>
+            <tr><td>FreeSVC</td><td>0.794</td><td>17.57</td><td>4.67</td><td>63.4</td><td>88.7</td><td>99.2</td><td>4.16</td></tr>
+            <tr><td>NeuCoSVC</td><td>0.824</td><td>58.95</td><td>6.95</td><td>92.5</td><td>95.9</td><td>98.8</td><td>3.72</td></tr>
           </tbody>
         </table>
       </div>
@@ -606,11 +607,12 @@ table.bench tr.row-subhead td {
             <tbody>
               <tr class="row-subhead"><td colspan="5">Cross-register leakage audit (112 pairs, 2 s sliding windows)</td></tr>
               <tr><td>ECAPA2 2 s local source-closer &darr;</td><td>47.62%</td><td class="best">26.38%</td><td class="best">&minus;21.24 pp</td><td>[&minus;30.43, &minus;11.29]</td></tr>
+              <tr><td>Resemblyzer 2 s local source-closer &darr;</td><td>53.28%</td><td class="best">27.48%</td><td class="best">&minus;25.80 pp</td><td>[&minus;34.86, &minus;18.65]</td></tr>
               <tr><td>ECAPA2 utt. target-closer &uarr;</td><td>54.46%</td><td class="best">76.79%</td><td class="best">+22.32 pp</td><td>[+8.93, +37.50]</td></tr>
               <tr><td>Resemblyzer utt. target-closer &uarr;</td><td>43.75%</td><td class="best">77.68%</td><td class="best">+33.93 pp</td><td>[+23.21, +45.54]</td></tr>
               <tr class="row-subhead"><td colspan="5">Controlled 7-level pitch shifts (427 items, &plusmn;12 st)</td></tr>
-              <tr><td>Absolute RPA25 (7 levels) &uarr;</td><td>77.0%</td><td class="best">89.8%</td><td class="best">+12.8 pp</td><td>&mdash;</td></tr>
-              <tr><td>Absolute F0 RMSE (Hz) &darr;</td><td>31.82</td><td class="best">5.96</td><td class="best">&minus;25.86 Hz</td><td>&mdash;</td></tr>
+              <tr><td>Absolute RPA25 (7 levels) &uarr;</td><td>77.0%</td><td class="best">89.8%</td><td class="best">+12.8 pp</td><td>6/7 levels sig.</td></tr>
+              <tr><td>Absolute F0 RMSE (Hz) &darr;</td><td>31.82</td><td class="best">5.96</td><td class="best">&minus;25.86 Hz</td><td>7/7 levels sig.</td></tr>
               <tr><td>Transposition DiD (RPA25) &uarr;</td><td>&mdash;</td><td>&mdash;</td><td class="best">+6.58 pp</td><td>[+4.86, +8.28]</td></tr>
             </tbody>
           </table>
@@ -618,7 +620,7 @@ table.bench tr.row-subhead td {
       </div>
 
       <div class="content-block">
-        <h2 class="section-title" style="font-size:21px;">16-Listener Double-Blind Subjective Study</h2>
+        <h2 class="section-title" style="font-size:21px;">Subjective Listening Scores (Table 5)</h2>
         <p class="section-desc">256 ratings per system per axis across the 16 balanced bilingual items (8 Mandarin, 8 English) featured above.</p>
         <div class="table-wrap">
           <table class="bench">
@@ -631,12 +633,12 @@ table.bench tr.row-subhead td {
               </tr>
             </thead>
             <tbody>
-              <tr class="row-ours"><td>TideSVC (Offline)</td><td class="best">3.793</td><td class="best">3.453</td><td>4.180</td></tr>
-              <tr class="row-stream"><td>TideSVC-Stream</td><td>3.543</td><td>3.449</td><td>4.031</td></tr>
+              <tr class="row-ours"><td>TideSVC (offline)</td><td class="best">3.793</td><td class="best">3.453</td><td>4.180</td></tr>
+              <tr class="row-stream"><td>TideSVC (streaming)</td><td>3.543</td><td>3.449</td><td>4.031</td></tr>
               <tr><td>HQ-SVC</td><td>3.668</td><td>3.305</td><td class="best">4.211</td></tr>
-              <tr><td>SoulX-Singer-SVC</td><td>3.555</td><td>3.320</td><td>3.672</td></tr>
+              <tr><td>SoulX-Singer</td><td>3.555</td><td>3.320</td><td>3.672</td></tr>
               <tr><td>Vevo2</td><td>3.438</td><td>3.148</td><td>3.527</td></tr>
-              <tr><td>Seed-VC-Stream</td><td>2.988</td><td>3.340</td><td>4.035</td></tr>
+              <tr><td>Seed-VC (streaming)</td><td>2.988</td><td>3.340</td><td>4.035</td></tr>
               <tr><td>YingMusic-SVC</td><td>2.879</td><td>3.164</td><td>3.934</td></tr>
               <tr><td>NeuCoSVC</td><td>2.273</td><td>2.406</td><td>3.027</td></tr>
               <tr><td>FreeSVC</td><td>1.961</td><td>2.262</td><td>3.156</td></tr>
@@ -653,7 +655,7 @@ table.bench tr.row-subhead td {
       <h2 class="section-title">Single-GPU RTX 4090 End-to-End Efficiency</h2>
       <p class="section-desc">Request-level benchmarking on the 128-item bilingual test set including audio I/O, frontend extraction, and waveform synthesis.</p>
       <div class="fig-wrap" style="margin: 14px 0 22px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px;">
-        <img src="assets/fig_efficiency_1x3.png" alt="Single-GPU RTX 4090 End-to-End Inference Efficiency (RTF, Peak VRAM, Streaming TTFB)" style="width: 100%; height: auto; display: block; border-radius: 6px;">
+        <img src="assets/fig_efficiency_1x3.png" alt="Single-GPU RTX 4090 End-to-End Inference Efficiency (RTF, Peak VRAM, Streaming Latency)" style="width: 100%; height: auto; display: block; border-radius: 6px;">
       </div>
       <div class="table-wrap">
         <table class="bench">
@@ -662,36 +664,48 @@ table.bench tr.row-subhead td {
               <th>System</th>
               <th>Mode</th>
               <th>RTF &darr;</th>
-              <th>First-Frame Latency (ms) &darr;</th>
-              <th>Full-File Latency (ms) &darr;</th>
+              <th>T<sub>model</sub> (ms) &darr;</th>
+              <th>T<sub>compute</sub> (ms) &darr;</th>
+              <th>Cold E2E (ms) &darr;</th>
               <th>Peak VRAM (GiB) &darr;</th>
             </tr>
           </thead>
           <tbody>
             <tr class="row-stream">
-              <td>TideSVC-Stream</td>
+              <td>TideSVC (streaming, 32f)</td>
               <td>Streaming</td>
               <td class="best">0.035</td>
-              <td class="best">450.3 <em>(10.1 compute)</em></td>
-              <td>&mdash;</td>
-              <td class="best">0.68</td>
+              <td>371.5</td>
+              <td>10.1</td>
+              <td>450.3</td>
+              <td>0.68</td>
             </tr>
-            <tr><td>Seed-VC-Stream</td><td>Streaming</td><td>0.207</td><td>1,201.5</td><td>&mdash;</td><td>2.29</td></tr>
+            <tr class="row-stream">
+              <td>TideSVC (streaming, 12f)</td>
+              <td>Streaming</td>
+              <td>0.070</td>
+              <td class="best">185.8</td>
+              <td class="best">8.5</td>
+              <td class="best">232.3</td>
+              <td class="best">0.66</td>
+            </tr>
+            <tr><td>Seed-VC (streaming)</td><td>Streaming</td><td>0.207</td><td>&mdash;</td><td>&mdash;</td><td>1,201.5</td><td>2.29</td></tr>
             <tr class="row-ours">
-              <td>TideSVC</td>
+              <td>TideSVC (offline)</td>
               <td>Offline</td>
               <td>0.073</td>
+              <td>&mdash;</td>
               <td>&mdash;</td>
               <td class="best">441.5</td>
               <td>1.66</td>
             </tr>
-            <tr><td>FreeSVC</td><td>Offline</td><td>0.104</td><td>&mdash;</td><td>618.7</td><td>1.26</td></tr>
-            <tr><td>HQ-SVC</td><td>Offline</td><td>0.161</td><td>&mdash;</td><td>940.4</td><td>1.37</td></tr>
-            <tr><td>Seed-VC</td><td>Offline</td><td>0.177</td><td>&mdash;</td><td>1,028.9</td><td>2.30</td></tr>
-            <tr><td>Vevo2</td><td>Offline</td><td>0.210</td><td>&mdash;</td><td>1,234.1</td><td>5.42</td></tr>
-            <tr><td>SoulX-Singer-SVC</td><td>Offline</td><td>0.275</td><td>&mdash;</td><td>1,594.3</td><td>2.05</td></tr>
-            <tr><td>YingMusic-SVC</td><td>Offline</td><td>0.304</td><td>&mdash;</td><td>1,763.4</td><td>2.28</td></tr>
-            <tr><td>NeuCoSVC</td><td>Offline</td><td>0.502</td><td>&mdash;</td><td>3,011.9</td><td>2.40</td></tr>
+            <tr><td>FreeSVC</td><td>Offline</td><td>0.104</td><td>&mdash;</td><td>&mdash;</td><td>618.7</td><td>1.26</td></tr>
+            <tr><td>HQ-SVC</td><td>Offline</td><td>0.161</td><td>&mdash;</td><td>&mdash;</td><td>940.4</td><td>1.37</td></tr>
+            <tr><td>Seed-VC (offline)</td><td>Offline</td><td>0.177</td><td>&mdash;</td><td>&mdash;</td><td>1,028.9</td><td>2.30</td></tr>
+            <tr><td>Vevo2</td><td>Offline</td><td>0.210</td><td>&mdash;</td><td>&mdash;</td><td>1,234.1</td><td>5.42</td></tr>
+            <tr><td>SoulX-Singer</td><td>Offline</td><td>0.275</td><td>&mdash;</td><td>&mdash;</td><td>1,594.3</td><td>2.05</td></tr>
+            <tr><td>YingMusic-SVC</td><td>Offline</td><td>0.304</td><td>&mdash;</td><td>&mdash;</td><td>1,763.4</td><td>2.28</td></tr>
+            <tr><td>NeuCoSVC</td><td>Offline</td><td>0.502</td><td>&mdash;</td><td>&mdash;</td><td>3,011.9</td><td>2.40</td></tr>
           </tbody>
         </table>
       </div>
@@ -724,10 +738,10 @@ const TASKS = [
 ];
 
 const BASELINES = [
-  "HQ-SVC",
-  "SoulX-Singer-SVC",
-  "Seed-VC-Stream",
-  "YingMusic-SVC"
+  { file: "HQ-SVC", label: "HQ-SVC" },
+  { file: "SoulX-Singer-SVC", label: "SoulX-Singer" },
+  { file: "Seed-VC-Stream", label: "Seed-VC (streaming)" },
+  { file: "YingMusic-SVC", label: "YingMusic-SVC" }
 ];
 
 function makePlayer(title, src, cls = "", badge = "") {
@@ -752,9 +766,9 @@ function renderTasks(filter = "all") {
       makePlayer("Source Singing", `${base}/source.wav`, "ref-box", "Content & Melody") +
       makePlayer("Target Singer Reference", `${base}/prompt.wav`, "ref-box", "Target Timbre");
     const oursHtml =
-      makePlayer("TideSVC (Offline)", `${base}/TideSVC.wav`, "ours-box", "Ours") +
-      makePlayer("TideSVC-Stream", `${base}/TideSVC-Stream.wav`, "stream-box", "Ours · Streaming");
-    const baseHtml = BASELINES.map(b => makePlayer(b, `${base}/${b}.wav`)).join("");
+      makePlayer("TideSVC (offline)", `${base}/TideSVC.wav`, "ours-box", "Ours") +
+      makePlayer("TideSVC (streaming)", `${base}/TideSVC-Stream.wav`, "stream-box", "Ours · Streaming");
+    const baseHtml = BASELINES.map(b => makePlayer(b.label, `${base}/${b.file}.wav`)).join("");
 
     return `
       <div class="task-card" data-lang="${t.lang}">
